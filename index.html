@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#176b57">
+  <meta name="description" content="Offline-friendly small shop billing application">
+
+  <title>BillBook - Smart Shop Billing</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">₹</div>
+      <div>
+        <h1>BillBook</h1>
+        <p>Smart Shop Billing</p>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <span class="status-dot"></span>
+      <span id="connectionStatus">Ready</span>
+    </div>
+  </header>
+
+  <main class="dashboard">
+
+    <!-- SHOP PROFILE -->
+    <section class="shop-card">
+      <div>
+        <p class="eyebrow">SHOP PROFILE</p>
+        <h2 id="displayShopName">Sharma Stores</h2>
+        <p id="displayShopAddress">Main Road, Chennai</p>
+        <p id="displayShopPhone">Phone: 9876543210</p>
+      </div>
+
+      <button type="button" id="editShopBtn" class="secondary-btn">
+        Edit Shop
+      </button>
+    </section>
+
+    <!-- DASHBOARD SUMMARY -->
+    <section class="summary-grid">
+
+      <div class="summary-card">
+        <p>Today's Sales</p>
+        <h2 id="todaySales">₹0.00</h2>
+        <span>Completed bills</span>
+      </div>
+
+      <div class="summary-card">
+        <p>Total Bills</p>
+        <h2 id="todayBillCount">0</h2>
+        <span>Today's transactions</span>
+      </div>
+
+      <div class="summary-card">
+        <p>Products</p>
+        <h2 id="productCount">0</h2>
+        <span>Available items</span>
+      </div>
+
+    </section>
+
+    <!-- MAIN BILLING AREA -->
+    <div class="main-grid">
+
+      <!-- LEFT: PRODUCT MANAGEMENT -->
+      <section class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">INVENTORY</p>
+            <h2>Product List</h2>
+          </div>
+        </div>
+
+        <form id="productForm" class="product-form">
+
+          <div class="field">
+            <label for="productName">Product Name</label>
+            <input
+              type="text"
+              id="productName"
+              placeholder="e.g. Rice"
+              required
+            >
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="productPrice">Price (₹)</label>
+              <input
+                type="number"
+                id="productPrice"
+                min="0.01"
+                step="0.01"
+                placeholder="120"
+                required
+              >
+            </div>
+
+            <div class="field">
+              <label for="productUnit">Unit</label>
+              <select id="productUnit">
+                <option value="piece">Piece</option>
+                <option value="kg">Kg</option>
+                <option value="g">Gram</option>
+                <option value="litre">Litre</option>
+                <option value="ml">ML</option>
+                <option value="packet">Packet</option>
+                <option value="box">Box</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn full-btn">
+            + Add Product
+          </button>
+
+        </form>
+
+        <div class="divider"></div>
+
+        <div class="list-heading">
+          <h3>Available Products</h3>
+          <span id="inventoryCount">0 items</span>
+        </div>
+
+        <div id="productList" class="product-list">
+          <p class="empty-message">No products added yet.</p>
+        </div>
+
+      </section>
+
+      <!-- RIGHT: CREATE BILL -->
+      <section class="panel bill-panel">
+
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">NEW TRANSACTION</p>
+            <h2>Create New Bill</h2>
+          </div>
+
+          <span class="bill-number" id="currentBillNumber">
+            #1001
+          </span>
+        </div>
+
+        <div class="field">
+          <label for="customerName">Customer Name (Optional)</label>
+          <input
+            type="text"
+            id="customerName"
+            placeholder="Enter customer name"
+          >
+        </div>
+
+        <div class="field">
+          <label for="billProductSelect">Select Product</label>
+          <select id="billProductSelect">
+            <option value="">Choose a product</option>
+          </select>
+        </div>
+
+        <div class="form-row add-item-row">
+
+          <div class="field">
+            <label for="billQuantity">Quantity</label>
+            <input
+              type="number"
+              id="billQuantity"
+              min="0.01"
+              step="0.01"
+              value="1"
+            >
+          </div>
+
+          <button
+            type="button"
+            id="addToBillBtn"
+            class="primary-btn add-item-btn"
+          >
+            + Add Item
+          </button>
+
+        </div>
+
+        <!-- BILL ITEMS -->
+        <div class="bill-items-wrapper">
+
+          <h3>Bill Items</h3>
+
+          <div class="bill-table-container">
+            <table class="bill-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+
+              <tbody id="billItems">
+                <tr>
+                  <td colspan="5" class="empty-message">
+                    No items added to bill.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+        <!-- DISCOUNT AND TAX -->
+        <div class="calculation-section">
+
+          <div class="calculation-row">
+            <span>Subtotal</span>
+            <strong id="subtotal">₹0.00</strong>
+          </div>
+
+          <div class="calculation-row input-calculation">
+            <label for="discount">Discount (%)</label>
+            <input
+              type="number"
+              id="discount"
+              min="0"
+              max="100"
+              step="0.01"
+              value="0"
+            >
+          </div>
+
+          <div class="calculation-row">
+            <span>Discount Amount</span>
+            <strong id="discountAmount">₹0.00</strong>
+          </div>
+
+          <div class="calculation-row input-calculation">
+            <label for="tax">Tax (%)</label>
+            <input
+              type="number"
+              id="tax"
+              min="0"
+              max="100"
+              step="0.01"
+              value="0"
+            >
+          </div>
+
+          <div class="calculation-row">
+            <span>Tax Amount</span>
+            <strong id="taxAmount">₹0.00</strong>
+          </div>
+
+          <div class="total-row">
+            <span>Grand Total</span>
+            <strong id="grandTotal">₹0.00</strong>
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          id="generateBillBtn"
+          class="primary-btn full-btn"
+        >
+          Generate Bill
+        </button>
+
+        <button
+          type="button"
+          id="resetBillBtn"
+          class="secondary-btn full-btn"
+        >
+          Clear Current Bill
+        </button>
+
+      </section>
+
+    </div>
+
+    <!-- BILL RESULT -->
+    <section class="panel result-panel" id="billResult" hidden>
+
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">BILL GENERATED</p>
+          <h2>Your Invoice</h2>
+        </div>
+
+        <span class="success-label">Completed</span>
+      </div>
+
+      <div id="invoiceContent" class="invoice-content">
+        <!-- Generated invoice appears here -->
+      </div>
+
+      <div class="invoice-actions">
+
+        <button
+          type="button"
+          id="downloadBillBtn"
+          class="primary-btn"
+        >
+          Download Bill Image
+        </button>
+
+        <button
+          type="button"
+          id="shareWhatsAppBtn"
+          class="whatsapp-btn"
+        >
+          Share on WhatsApp
+        </button>
+
+      </div>
+
+      <!-- UPI QR -->
+      <div class="qr-section">
+        <h3>UPI Payment QR</h3>
+        <p>Scan this QR using a UPI app to view payment details.</p>
+
+        <div id="qrCode" class="qr-placeholder">
+          QR code will appear here.
+        </div>
+
+        <p class="qr-note">
+          Demo payment details will be used until a shop UPI ID is configured.
+        </p>
+      </div>
+
+    </section>
+
+    <!-- BILL HISTORY -->
+    <section class="panel history-panel">
+
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">TRANSACTION RECORDS</p>
+          <h2>Bill History</h2>
+        </div>
+
+        <span id="historyCount">0 bills</span>
+      </div>
+
+      <div class="history-controls">
+        <input
+          type="search"
+          id="historySearch"
+          placeholder="Search bill number or customer..."
+        >
+      </div>
+
+      <div class="history-table-container">
+        <table class="history-table">
+
+          <thead>
+            <tr>
+              <th>Bill No.</th>
+              <th>Date</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="historyList">
+            <tr>
+              <td colspan="5" class="empty-message">
+                No previous bills.
+              </td>
+            </tr>
+          </tbody>
+
+        </table>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- SHOP EDIT MODAL -->
+  <dialog id="shopDialog" class="shop-dialog">
+
+    <form id="shopForm">
+
+      <h2>Shop Profile</h2>
+
+      <div class="field">
+        <label for="shopName">Shop Name</label>
+        <input type="text" id="shopName" required>
+      </div>
+
+      <div class="field">
+        <label for="shopAddress">Shop Address</label>
+        <input type="text" id="shopAddress">
+      </div>
+
+      <div class="field">
+        <label for="shopPhone">Shop Phone</label>
+        <input type="tel" id="shopPhone">
+      </div>
+
+      <div class="field">
+        <label for="shopUpi">Shop UPI ID (Optional)</label>
+        <input
+          type="text"
+          id="shopUpi"
+          placeholder="example@upi"
+        >
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="cancelShopBtn" class="secondary-btn">
+          Cancel
+        </button>
+
+        <button type="submit" class="primary-btn">
+          Save Profile
+        </button>
+      </div>
+
+    </form>
+
+  </dialog>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>BillBook © 2026 | Simple billing for small shops</p>
+    <p>Works offline after setup</p>
+  </footer>
+
+  <script src="script.js"></script>
+  
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+
+{
+  "name": "Bill Book - Shop Manager",
+  "short_name": "Bill Book",
+  "description": "Simple offline shop billing and invoice management app",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f6fc",
+  "theme_color": "#5b4bdb",
+  "icons": []
+}
+
